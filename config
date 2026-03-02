@@ -1,0 +1,185 @@
+" Configurações essenciais
+
+
+call plug#begin()
+
+" List your plugins here
+Plug 'tpope/vim-sensible'
+Plug 'morhetz/gruvbox'
+Plug 'neoclide/coc.nvim', {'branch': 'release'}
+
+" 3. SNIPPETS (como no VSCode)
+Plug 'honza/vim-snippets'
+
+" 4. SYNTAX HIGHLIGHTING AVANÇADO
+Plug 'sheerun/vim-polyglot'
+
+" 5. BARRA DE STATUS ESTILO VSCODE
+Plug 'vim-airline/vim-airline'
+
+call plug#end()
+
+set mouse=a " Permite usar mouse
+
+colorscheme gruvbox
+set termguicolors
+
+set tabstop=2          " Tamanho do tab
+set shiftwidth=4        " Tamanho do indent
+set expandtab           " Converte tabs para espaços
+set smartindent         " Indentação inteligente
+set incsearch           " Busca incremental
+set ignorecase          " Ignora maiúsc/minusc na busca
+set smartcase           " ...mas não se tiver maiúsculas
+    
+set laststatus=2        " Sempre mostra barra de status
+set showcmd             " Mostra comandos digitados
+set wildmenu            " Menu de autocompletar
+
+
+
+set shiftwidth=2
+set softtabstop=2
+set expandtab
+set smartindent
+
+" Busca
+set incsearch
+set ignorecase
+set smartcase
+set hlsearch
+
+" Ctrl+Space para forçar autocomplete (como VSCode)
+inoremap <silent><expr> <c-space> coc#refresh()
+
+" GOTO DEFINITION (F12 no VSCode)
+nmap <silent> gd <Plug>(coc-definition)
+nmap <silent> gy <Plug>(coc-type-definition)
+nmap <silent> gi <Plug>(coc-implementation)
+nmap <silent> gr <Plug>(coc-references)
+
+" SHOW HOVER/DOCUMENTATION (Ctrl+K Ctrl+I no VSCode)
+nnoremap <silent> K :call ShowDocumentation()<CR>
+
+function! ShowDocumentation()
+  if CocAction('hasProvider', 'hover')
+    call CocActionAsync('doHover')
+  else
+    call feedkeys('K', 'in')
+  endif
+endfunction
+
+" RENAME SYMBOL (F2 no VSCode)
+nmap <leader>rn <Plug>(coc-rename)
+
+" FORMAT DOCUMENT (Shift+Alt+F no VSCode)
+command! -nargs=0 Format :call CocAction('format')
+nmap <leader>f :Format<CR>
+
+" FORMAT SELECTION (Ctrl+K Ctrl+F no VSCode)
+xmap <leader>f  <Plug>(coc-format-selected)
+nmap <leader>f  <Plug>(coc-format-selected)
+
+" FIX AUTO (Ctrl+. no VSCode)
+nmap <leader>do <Plug>(coc-codeaction)
+nmap <leader>da <Plug>(coc-codeaction-line)
+xmap <leader>a  <Plug>(coc-codeaction-selected)
+nmap <leader>a  <Plug>(coc-codeaction-selected)
+
+" SHOW DIAGNOSTICS (Problems panel no VSCode)
+nnoremap <silent> <space>d :<C-u>CocList diagnostics<cr>
+nmap <silent> [d <Plug>(coc-diagnostic-prev)
+nmap <silent> ]d <Plug>(coc-diagnostic-next)
+
+" FIND SYMBOLS (Ctrl+Shift+O no VSCode)
+nmap <silent> <space>o :<C-u>CocList outline<cr>
+
+" SEARCH WORKSPACE SYMBOLS (Ctrl+T no VSCode)
+nmap <silent> <space>s :<C-u>CocList -I symbols<cr>
+
+" ============================================
+" VSCODE-LIKE FEATURES
+" ============================================
+
+" Explorer sidebar (Ctrl+Shift+E no VSCode)
+nmap <space>e :CocCommand explorer<CR>
+
+" Terminal integrado (opcional)
+nmap <space>t :terminal<CR>
+
+" Esconder barra lateral quando não usada
+set guioptions-=L
+set guioptions-=r
+
+" ============================================
+" CONFIGURAÇÃO ESPECÍFICA PARA JAVASCRIPT/REACT
+" ============================================
+
+" Configurações por tipo de arquivo
+autocmd FileType javascript setlocal formatoptions-=cro
+autocmd FileType javascriptreact setlocal formatoptions-=cro
+autocmd FileType typescript setlocal formatoptions-=cro
+autocmd FileType typescriptreact setlocal formatoptions-=cro
+
+
+" ============================================
+" CONFIGURAÇÃO DO PRETTIER (Format on Save)
+" ============================================
+
+command! -nargs=0 Prettier :CocCommand prettier.formatFile
+autocmd BufWritePre *.js,*.jsx,*.ts,*.tsx,*.json,*.css,*.scss,*.md,*.html call FormatOnSave()
+
+function! FormatOnSave()
+  if get(g:, 'coc_enabled', 0)
+    call CocAction('format')
+  endif
+endfunction
+
+" ============================================
+" VSCODE-LIKE SNIPPETS
+" ============================================
+
+" Usar snippets do VSCode
+let g:coc_snippet_next = '<tab>'
+let g:coc_snippet_prev = '<s-tab>'
+
+" ============================================
+" CONFIGURAÇÃO DA BARRA DE STATUS (VSCode-like)
+" ============================================
+
+let g:airline_theme = 'gruvbox'
+let g:airline#extensions#coc#enabled = 1
+let airline#extensions#coc#error_symbol = 'E:'
+let airline#extensions#coc#warning_symbol = 'W:'
+let airline#extensions#coc#stl_format_err = '%E{[%e(#%fe)]}'
+let airline#extensions#coc#stl_format_warn = '%W{[%w(#%fw)]}'
+
+" Mostrar função atual (como VSCode)
+set statusline^=%{coc#status()}%{get(b:,'coc_current_function','')}
+
+
+" ============ AUTOCOMPLETE COC (VSCode-like) ============
+
+" Tab para navegar/aceitar sugestões
+inoremap <silent><expr> <TAB>
+      \ coc#pum#visible() ? coc#pum#next(1) :
+      \ CheckBackspace() ? "\<Tab>" :
+      \ coc#refresh()
+
+" Shift+Tab para voltar
+inoremap <expr><S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
+
+" Enter para confirmar
+inoremap <silent><expr> <cr> coc#pum#visible() ? coc#pum#confirm()
+                              \: "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
+
+" Ctrl+Space para forçar autocomplete
+inoremap <silent><expr> <c-space> coc#refresh()
+
+" Função auxiliar
+function! CheckBackspace() abort
+  let col = col('.') - 1
+  return !col || getline('.')[col - 1]  =~# '\s'
+endfunction
+
+set backupcopy=yes
